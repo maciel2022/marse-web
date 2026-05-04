@@ -1,0 +1,596 @@
+===============================================================================
+MARSE WEB - REGISTRO DE CAMBIOS DE SESION
+Fecha: 28 de abril de 2026
+===============================================================================
+
+CONTEXTO DEL PROYECTO
+===============================================================================
+- Sitio web de MARSE, empresa metalurgica en Mar del Plata.
+- Stack: Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui.
+- Estructura: landing page single-page con secciones + pagina de galeria (pendiente).
+- Orden de secciones en page.tsx:
+  Hero -> AboutUs -> WhyChooseUs -> Services -> GalleryPreview -> Vendors -> Contact
+- Las secciones desde AboutUs hasta Vendors estan envueltas en un gradiente global.
+- Contact queda fuera del gradiente con su propio fondo oscuro.
+
+===============================================================================
+ESTRUCTURA DE ARCHIVOS MODIFICADOS Y CREADOS
+===============================================================================
+
+src/app/
+  page.tsx              - Layout principal, gradiente global envolviendo secciones
+  layout.tsx            - Sin cambios, fuentes Nunito + Rubik
+
+src/components/sections/
+  Hero.tsx              - Logo + LightningText + MeshGradient + boton
+  AboutUs.tsx           - Carousel circular con textos descriptivos
+  WhyChooseUs.tsx       - Cards con efecto GradientCard (skew animado)
+  Services.tsx          - Cards con efecto ServiceCard (3D tilt)
+  GalleryPreview.tsx    - Preview de galeria con imagen real de La Campagnola
+  Vendors.tsx           - Marquee de logos de clientes
+  Contact.tsx           - Formulario + info + mapa Google Maps real
+
+src/components/layout/
+  Navbar.tsx            - Logo con fix de aspect ratio
+  Footer.tsx            - Logo con fix de aspect ratio, telefono corregido
+  TopBar.tsx            - Telefono corregido
+
+src/components/ui/
+  lightning-text.tsx     - Efecto de texto con rayos, gradiente neon, sombra relieve
+  gradient-card.tsx      - [NUEVO] Card con efecto skew + gradient animado
+  service-card.tsx       - [NUEVO] Card con efecto 3D tilt + glow cursor
+  logo-marquee.tsx       - [NUEVO] Marquee infinito para logos con mask-image fade
+  circular-carousel.tsx  - Autoplay mas lento (12s)
+
+===============================================================================
+CAMBIOS DETALLADOS POR ARCHIVO
+===============================================================================
+
+1. HERO (src/components/sections/Hero.tsx)
+-------------------------------------------------------------------------------
+- Reemplazado el texto h1 "MARSE" por el logo (/logo/logo_MARSE.png) con next/image.
+- Texto del LightningText: "Soluciones Creativas e Innovadoras".
+- MeshGradient: colores con mas presencia de naranja:
+  rgba(15,15,26,0), rgba(242,107,43,0.8), rgba(255,106,0,0.7), rgba(212,87,26,0.6)
+- Overlay oscuro: bg-marse-dark/65.
+- Eliminado scroll indicator (ChevronDown) y su import.
+- Boton "Solicitar presupuesto": text-shadow de relieve (-2px 2px 0px #000).
+
+2. LIGHTNING TEXT (src/components/ui/lightning-text.tsx)
+-------------------------------------------------------------------------------
+- Sombra en render() del canvas principal (no en el offscreen):
+  shadowColor="rgba(0,0,0,1)", offsetX=-4, offsetY=5, blur=2
+  Se resetea despues del drawImage con shadowColor="transparent".
+- Gradiente horizontal en el texto del canvas offscreen:
+  createLinearGradient con #FF6A00 -> #FF9500 -> #FF4500 (naranjas neon).
+- NOTA: No se modifico el canvas offscreen para sombras (causaba bugs).
+  La sombra se aplica solo en el render al canvas principal.
+
+3. NAVBAR (src/components/layout/Navbar.tsx)
+-------------------------------------------------------------------------------
+- style={{ width: "auto", height: "auto" }} en las 2 instancias del logo
+  (desktop y mobile) para evitar warning de aspect ratio de Next.js Image.
+
+4. FOOTER (src/components/layout/Footer.tsx)
+-------------------------------------------------------------------------------
+- style={{ width: "auto", height: "auto" }} al logo.
+- Telefono: 0223 -> 223 (en href y texto visible).
+
+5. TOPBAR (src/components/layout/TopBar.tsx)
+-------------------------------------------------------------------------------
+- Telefono: 0223 -> 223 (en href y texto visible).
+
+6. ABOUT US (src/components/sections/AboutUs.tsx)
+-------------------------------------------------------------------------------
+- Textos descriptivos agregados como caption a cada item del carousel:
+  * Slide 1: Nacimiento de MARSE, valores fundacionales, trayectoria.
+  * Slide 2: Capacidad tecnica, servicios ofrecidos, precision.
+  * Slide 3: Evolucion actual, aliado estrategico, vision.
+- Background individual removido (usa gradiente global de page.tsx).
+- Telefono: 0223 -> 223.
+
+7. CIRCULAR CAROUSEL (src/components/ui/circular-carousel.tsx)
+-------------------------------------------------------------------------------
+- Autoplay interval: 5000ms -> 12000ms para dar tiempo de lectura.
+
+8. WHY CHOOSE US (src/components/sections/WhyChooseUs.tsx)
+-------------------------------------------------------------------------------
+- Titulo corregido: "Por que elegirnos?" -> "¿Por qué elegirnos?"
+- Cards reemplazadas por GradientCard con efecto skew animado.
+- Gradientes variados por card para diferenciarse:
+  * Atencion personalizada: #F26B2B -> #FF9500
+  * Trabajos a medida:      #D4571A -> #1A1A2E
+  * Ensamblaje maquinarias:  #FF9500 -> #D4571A
+  * Atencion inmediata:      #1A1A2E -> #FF6A00
+- Fondo del icono: bg-white/60 para visibilidad.
+- Background: removido (usa gradiente global).
+- Fondo de seccion fue ajustado manualmente por el usuario a bg-[#242445],
+  luego removido al aplicar gradiente global.
+
+9. GRADIENT CARD (src/components/ui/gradient-card.tsx) [NUEVO]
+-------------------------------------------------------------------------------
+- Componente wrapper reutilizable.
+- Props: children, gradientFrom (#F26B2B default), gradientTo (#D4571A default).
+- Estructura:
+  * 2 spans con gradient (uno normal, uno con blur para glow).
+  * 2 spans animados tipo "blob" que aparecen en hover.
+  * Div de contenido con bg-white/5, backdrop-blur, shadow.
+- Animacion: skew-x[15deg] -> skew-x[0] en hover.
+- Keyframe @blob para movimiento de blobs.
+- Export: solo named export (sin default).
+
+10. SERVICES (src/components/sections/Services.tsx)
+-------------------------------------------------------------------------------
+- Cards reemplazadas por ServiceCard con efecto 3D tilt.
+- "Presupuestos a medida" tiene props especiales:
+  buttonLabel="Solicitar presupuesto", buttonHref="#contacto"
+- Las demas cards: boton "Ver trabajos" -> /galeria?filtro={slug}
+- Background: removido (usa gradiente global).
+
+11. SERVICE CARD (src/components/ui/service-card.tsx) [NUEVO]
+-------------------------------------------------------------------------------
+- Componente con efecto 3D tilt usando framer-motion.
+- Props: title, iconSrc, href, buttonLabel? (default "Ver trabajos"), className?.
+- Logica de animacion:
+  * useMotionValue para mouseX/mouseY.
+  * useTransform para rotateX/rotateY (rango [-8, 8] grados).
+  * useSpring para suavizar (stiffness: 300, damping: 20).
+  * Glow radial que sigue al cursor.
+- Estructura visual:
+  * Fondo: bg-[#2a2a4a].
+  * Textura de grilla con linear-gradient + mask-image radial.
+  * Icono: bg-white/60, en hover -> bg-marse-primary con shadow glow.
+  * Boton: borde naranja semitransparente, hover con glow naranja.
+  * Elementos con translateZ para profundidad 3D.
+- FIX CRITICO: La interfaz extendia React.HTMLAttributes que conflictuaba
+  con motion.div (onDrag incompatible). Se cambio a interfaz simple sin extends.
+  Se elimino el spread ...props en motion.div.
+- Export: solo named export (sin default).
+
+12. GALLERY PREVIEW (src/components/sections/GalleryPreview.tsx)
+-------------------------------------------------------------------------------
+- Ruta de imagen La Campagnola corregida: la_campagnola.png (antes lataCampanola.jpg).
+- Se agrego import de next/image.
+- Renderizado condicional: si item.image existe muestra Image, sino placeholder.
+- Background: removido (usa gradiente global).
+
+13. VENDORS (src/components/sections/Vendors.tsx)
+-------------------------------------------------------------------------------
+- Carousel de shadcn reemplazado por LogoMarquee (una fila, dir. izquierda).
+- Titulo: color cambiado a text-white (antes text-marse-dark para fondo blanco).
+- Background: removido (usa gradiente global).
+
+14. LOGO MARQUEE (src/components/ui/logo-marquee.tsx) [NUEVO]
+-------------------------------------------------------------------------------
+- Componente de scroll infinito horizontal.
+- Props: items ({name, src}[]), repeat (3), duration (25), direction (left/right).
+- Fade en bordes con CSS mask-image (no usa divs con color encima):
+  linear-gradient(to right, transparent, black 15%, black 85%, transparent)
+- Cards de logo: w-[140px] h-[80px], bg-white/10, backdrop-blur,
+  border-white/10, hover con bg-white/20 y border naranja.
+- Duplica items (repeat*2) para loop seamless.
+- Export: named + default.
+
+15. CONTACT (src/components/sections/Contact.tsx)
+-------------------------------------------------------------------------------
+- Mapa placeholder reemplazado por iframe de Google Maps real.
+- URL del embed: Republica de Cuba 450, B7600 Mar del Plata, Buenos Aires.
+- iframe: width/height 100%, border:0, allowFullScreen, lazy loading.
+- Telefono: 0223 -> 223.
+- Background: bg-marse-dark (SEPARADO del gradiente global).
+
+16. PAGE LAYOUT (src/app/page.tsx)
+-------------------------------------------------------------------------------
+- Secciones AboutUs a Vendors envueltas en div con gradiente:
+  bg-gradient-to-b from-[#1A1A2E] via-[#3a3a60] to-[#555580]
+- Contact fuera del gradiente, con bg-marse-dark propio.
+
+===============================================================================
+BUGS RESUELTOS EN ESTA SESION
+===============================================================================
+
+1. Warning de Next.js Image aspect ratio:
+   - Solucion: style={{ width: "auto", height: "auto" }} en los 3 logos.
+
+2. Sombra del LightningText cortaba primera/ultima letra:
+   - Se intento padding en canvas offscreen pero rompia la animacion.
+   - Solucion final: aplicar sombra en render() del canvas principal,
+     no en el offscreen. Asi no hay clipping.
+
+3. ServiceCard: error de TypeScript en build:
+   - Error: HTMLAttributes<HTMLDivElement> conflictuaba con HTMLMotionProps<"div">
+     (propiedad onDrag incompatible).
+   - Solucion: cambiar interfaz a props simples sin extends, eliminar ...props spread.
+
+===============================================================================
+ARCHIVOS PENDIENTES / ASSETS FALTANTES
+===============================================================================
+
+- /public/images/vendors/vendor-1.jpg a vendor-9.jpg -> NO EXISTEN
+  (Vendors.tsx los referencia pero la carpeta esta vacia)
+
+- /public/images/gallery/tanqueCerveza.jpg -> NO EXISTE
+  (GalleryPreview.tsx lo referencia)
+
+- /public/images/gallery/mainfoldYCanerias.jpg -> NO EXISTE
+  (GalleryPreview.tsx lo referencia)
+
+- Pagina /galeria -> NO EXISTE AUN
+  (GalleryPreview.tsx y Services.tsx enlazan a /galeria y /galeria?filtro=...)
+
+===============================================================================
+DEPENDENCIAS UTILIZADAS (ya instaladas)
+===============================================================================
+
+- next 16.2.4 (App Router con Turbopack)
+- framer-motion (animaciones, 3D tilt, marquee)
+- next/image (imagenes optimizadas)
+- lucide-react (iconos: UserCheck, Wrench, Cog, PhoneCall, ArrowRight, etc.)
+- @paper-design/shaders-react (MeshGradient en Hero)
+- shadcn/ui (Button, Input, Textarea, Card, Sheet, Separator)
+
+===============================================================================
+PALETA DE COLORES MARSE
+===============================================================================
+
+CSS Variables (globals.css):
+  --color-marse-primary:       #F26B2B
+  --color-marse-primary-dark:  #D4571A
+  --color-marse-dark:          #1A1A2E
+  --color-marse-dark-deeper:   #0F0F1A
+
+Colores adicionales usados:
+  Neon oranges:   #FF6A00, #FF9500, #FF4500
+  Card bg:        #2a2a4a
+  Gradiente global: #1A1A2E -> #3a3a60 -> #555580
+
+===============================================================================
+PROXIMOS PASOS
+===============================================================================
+
+1. Crear pagina /galeria (src/app/galeria/page.tsx) con filtros por servicio.
+2. Agregar imagenes de galeria faltantes (tanqueCerveza, mainfoldYCanerias).
+3. Agregar logos de clientes en /public/images/vendors/.
+4. Revisar responsive en mobile.
+
+===============================================================================
+SESION: 29 de abril de 2026
+===============================================================================
+
+CAMBIOS INTENTADOS Y REVERTIDOS
+===============================================================================
+
+1. FLOATING NAV (DESCARTADO)
+-------------------------------------------------------------------------------
+- Se creo src/components/ui/floating-nav.tsx:
+  * Barra de navegacion flotante fija en la parte inferior de la pantalla.
+  * Iconos: Home, Users, Wrench, Images, Mail (mapeados a las secciones).
+  * Indicador deslizante animado con framer-motion (spring).
+  * Deteccion automatica de seccion activa segun scroll.
+  * Estilizado con colores MARSE (bg-marse-dark/90, text-marse-primary).
+- Se modifico src/components/layout/Navbar.tsx:
+  * Se reemplazo el menu mobile (Sheet/hamburger) por FloatingNav.
+  * Se removieron imports de Sheet, SheetContent, SheetTrigger, Menu, X.
+  * Se removio el estado [open, setOpen].
+  * FloatingNav envuelto en div con md:hidden para solo mostrarse en mobile.
+- MOTIVO DE REVERSION: No funcional para la pagina, no gusto al usuario.
+- Se restauro Navbar.tsx al estado original con Sheet/hamburger menu.
+- Se elimino floating-nav.tsx.
+- No quedaron residuos de los cambios.
+
+===============================================================================
+AUDITORIA DE CODIGO - BUGS Y OBSERVACIONES
+===============================================================================
+
+CRITICOS (bloquean funcionalidad):
+-------------------------------------------------------------------------------
+
+1. Imagenes de vendors inexistentes
+   - Archivo: src/components/sections/Vendors.tsx (lineas 5-8)
+   - /public/images/vendors/ esta vacio, pero Vendors.tsx genera
+     referencias a vendor-1.jpg hasta vendor-9.jpg.
+   - Impacto: LogoMarquee intenta cargar 9 imagenes que no existen.
+
+2. Formulario de contacto sin handler
+   - Archivo: src/components/sections/Contact.tsx (linea 33)
+   - El <form> no tiene onSubmit ni validacion.
+   - Los inputs no tienen atributo name (lineas 35-52).
+   - El boton "Enviar mensaje" no hace nada al clickearlo.
+   - Impacto: El formulario es puramente visual, no funcional.
+
+ALTOS (afectan UX):
+-------------------------------------------------------------------------------
+
+3. TopBar.tsx no esta integrado
+   - Archivo: src/components/layout/TopBar.tsx
+   - Componente definido pero no importado en ningun layout o pagina.
+   - Impacto: Codigo muerto; la barra de contacto superior no se muestra.
+
+MEDIOS (mejoras recomendadas):
+-------------------------------------------------------------------------------
+
+4. Imagenes de galeria faltantes (ya documentado sesion anterior)
+   - /public/images/gallery/tanqueCerveza.jpg -> NO EXISTE
+   - /public/images/gallery/mainfoldYCanerias.jpg -> NO EXISTE
+
+5. Alt text generico en circular-carousel.tsx
+   - Archivo: src/components/ui/circular-carousel.tsx (linea 172)
+   - Fallback: "Slide ${index + 1}" cuando label es undefined.
+
+BAJOS (no bloquean):
+-------------------------------------------------------------------------------
+
+6. Sin Error Boundary a nivel de app
+   - Un error en cualquier seccion crashea toda la pagina.
+
+7. Sin pagina /galeria (ya documentado sesion anterior)
+   - Services.tsx y GalleryPreview.tsx enlazan a /galeria y /galeria?filtro=...
+
+===============================================================================
+ESTADO ACTUAL DEL CODIGO
+===============================================================================
+
+- Build: EXITOSO (Next.js 16.2.4 con Turbopack, sin errores TS)
+- Todos los imports son correctos y resuelven.
+- No hay dependencias faltantes.
+- No hay errores de TypeScript.
+- No hay codigo residual de cambios revertidos.
+- Navbar.tsx esta restaurado al 100% con Sheet/hamburger mobile menu.
+
+===============================================================================
+SESION: 30 de abril de 2026
+===============================================================================
+
+CAMBIOS REALIZADOS
+===============================================================================
+
+1. FOOTER - CREDITOS (src/components/layout/Footer.tsx)
+-------------------------------------------------------------------------------
+- Texto "SGF Devs" cambiado a "HOTCHILLIDEVS" en el credito del pie de pagina.
+
+2. MENU MOBILE KINETICO (NUEVO)
+-------------------------------------------------------------------------------
+- Instalada dependencia: gsap (animaciones GSAP).
+- Creado src/components/ui/kinetic-navigation.tsx:
+  * Componente de navegacion fullscreen animada para mobile.
+  * Animaciones GSAP: paneles backdrop deslizantes, links con slide+rotate,
+    formas SVG de fondo que reaccionan al hover.
+  * Colores adaptados a paleta MARSE:
+    - Shapes SVG: #F26B2B (naranja), #F59E0B (amber), #D4571A (dark orange).
+    - Fondos backdrop: #1A1A2E, #0F0F1A, #161630.
+  * Links en color naranja #F26B2B, hover cambia a amber #F59E0B.
+  * Icono hamburguesa (Menu) / X de lucide-react como toggle.
+  * Boton de cierre (X) dentro del panel del menu, esquina superior derecha.
+  * Bloqueo de scroll del body cuando el menu esta abierto.
+  * Cierre con tecla Escape.
+  * Renderizado via createPortal en document.body para escapar del
+    stacking context del navbar (fix critico: backdrop-filter del navbar
+    creaba un containing block que impedia que position:fixed funcionara).
+
+- Estilos CSS agregados en src/app/globals.css:
+  * .fullscreen-menu-container: fixed, z-999, pointer-events none.
+  * .nav-overlay-wrapper: fixed, z-999, display none por defecto.
+  * .overlay: fondo semitransparente rgba(15,15,26,0.6).
+  * .menu-content: panel lateral derecho, max 420px / 85vw.
+  * .backdrop-layer: 3 capas con tonos oscuros MARSE.
+  * .ambient-background-shapes: contenedor de formas SVG animadas.
+  * .bg-shape: opacity 0, transicion a opacity 1 con clase .active.
+  * .kinetic-nav-link: color #F26B2B, hover bg naranja sutil.
+  * .kinetic-nav-link-text: Barlow Condensed 700, clamp(1.8rem,5vw,2.8rem),
+    uppercase, tracking tight.
+
+- Modificado src/components/layout/Navbar.tsx:
+  * Reemplazado Sheet/hamburger mobile por KineticNavigation.
+  * Removidos imports de Sheet, SheetContent, SheetTrigger, Menu, X.
+  * Removido estado [open, setOpen].
+  * Padding mobile fijo (py-3) para evitar salto visual al hacer scroll.
+    Desktop mantiene transicion py-4 -> py-2.
+
+3. BUGS CORREGIDOS EN MENU KINETICO
+-------------------------------------------------------------------------------
+a) Menu no abria despues de navegar a una seccion:
+   - Causa: ctx.revert() en cleanup del useEffect deshacia estilos GSAP.
+   - Fix: reemplazado por gsap.set() explicito + tl.kill() del timeline
+     anterior. Cada apertura parte de un estado limpio.
+
+b) Menu no aparecia al hacer scroll (fuera de seccion inicial):
+   - Causa: backdrop-blur-sm del navbar crea un nuevo containing block CSS.
+     Los hijos con position:fixed se posicionan relativo al navbar, no
+     al viewport.
+   - Fix: overlay renderizado con createPortal(menuOverlay, document.body),
+     escapando completamente del stacking context del navbar. El boton
+     hamburguesa permanece en el navbar.
+
+c) Scroll se perdia con menu abierto:
+   - Fix: document.body.style.overflow = "hidden" al abrir, restaurado
+     al cerrar.
+
+d) Navbar se desplazaba hacia arriba al hacer scroll en mobile:
+   - Causa: padding cambiaba de py-4 a py-2 al scrollear.
+   - Fix: padding fijo py-3 en mobile (md:py-0), transicion solo en
+     desktop (md:py-2 / md:py-4).
+
+4. LIGHTNINGTEXT - TAMAÑO MOBILE (src/components/sections/Hero.tsx)
+-------------------------------------------------------------------------------
+- Contenedor del LightningText: h-24 -> h-32 en mobile.
+  Ahora es h-32 en todas las resoluciones (antes solo md:h-32).
+
+5. FUENTE UNIFICADA - BARLOW CONDENSED EN TODO EL PROYECTO
+-------------------------------------------------------------------------------
+- src/app/layout.tsx:
+  * Barlow Condensed: pesos ampliados de ["600"] a ["400","500","600","700","800"].
+  * Body class: font-nunito -> font-sans.
+
+- src/app/globals.css:
+  * --font-sans: var(--font-nunito) -> var(--font-barlow-condensed).
+  * --font-heading: var(--font-rubik) -> var(--font-barlow-condensed).
+
+- Reemplazado font-rubik por font-barlow-condensed en todos los archivos:
+  * src/components/sections/AboutUs.tsx (label, h2, boton)
+  * src/components/sections/Contact.tsx (label, h2, boton, h4s)
+  * src/components/sections/Services.tsx (label, h2)
+  * src/components/sections/WhyChooseUs.tsx (label, h2, h3s)
+  * src/components/sections/GalleryPreview.tsx (titulos, label, h2, boton)
+  * src/components/sections/Vendors.tsx (label, h2)
+  * src/components/layout/Footer.tsx (h3s)
+  * src/components/ui/service-card.tsx (titulo, boton)
+
+6. BOTONES UPPERCASE
+-------------------------------------------------------------------------------
+- src/components/ui/button.tsx:
+  * Agregado "uppercase" a las clases base de buttonVariants.
+  * Aplica a TODOS los botones del proyecto automaticamente.
+
+- src/components/ui/service-card.tsx:
+  * Agregado "uppercase" al boton (<a>) de las cards de servicios
+    (no usa componente Button, es un <a> con clases propias).
+
+===============================================================================
+DEPENDENCIAS AGREGADAS
+===============================================================================
+
+- gsap (animaciones GSAP para menu kinetico)
+
+===============================================================================
+ARCHIVOS NUEVOS
+===============================================================================
+
+- src/components/ui/kinetic-navigation.tsx
+
+===============================================================================
+ARCHIVOS MODIFICADOS
+===============================================================================
+
+- src/app/globals.css (fuente sans/heading + estilos menu kinetico)
+- src/app/layout.tsx (pesos Barlow Condensed + body font)
+- src/components/layout/Navbar.tsx (menu kinetico + padding fijo mobile)
+- src/components/layout/Footer.tsx (credito HOTCHILLIDEVS + fuente)
+- src/components/sections/Hero.tsx (h-32 mobile LightningText)
+- src/components/sections/AboutUs.tsx (fuente)
+- src/components/sections/Contact.tsx (fuente)
+- src/components/sections/Services.tsx (fuente)
+- src/components/sections/WhyChooseUs.tsx (fuente)
+- src/components/sections/GalleryPreview.tsx (fuente)
+- src/components/sections/Vendors.tsx (fuente)
+- src/components/ui/button.tsx (uppercase global)
+- src/components/ui/service-card.tsx (fuente + uppercase boton)
+- package.json / package-lock.json (gsap)
+
+===============================================================================
+ESTADO ACTUAL DEL CODIGO
+===============================================================================
+
+- Build: EXITOSO (Next.js 16.2.4 con Turbopack, sin errores TS)
+- Todos los imports son correctos y resuelven.
+- No hay dependencias faltantes.
+- No hay errores de TypeScript.
+- Fuente unificada: Barlow Condensed en todo el proyecto.
+- Menu mobile: kinetico con GSAP, renderizado via portal.
+- Todos los botones son uppercase.
+
+===============================================================================
+SESION: 4 de mayo de 2026
+===============================================================================
+
+CAMBIOS REALIZADOS
+===============================================================================
+
+1. LIGHTNINGTEXT - GRADIENTE DEGRADÉ (src/components/ui/lightning-text.tsx)
+-------------------------------------------------------------------------------
+- Gradiente del texto cambiado de metalico vertical a horizontal tipo boton:
+  #D4571A -> #F26B2B -> #FF7A38 -> #FF8F4C -> #FFAA66 -> #FF8F4C -> #F26B2B
+- Eliminadas texturas de "brushed metal" (lineas horizontales aleatorias)
+  y micro-scratches que ensuciaban el texto con el nuevo gradiente plano.
+- Eliminado bevel highlight redundante.
+- Simplificado overlay a solo un specular highlight sutil.
+- Agregado imageSmoothingEnabled=true e imageSmoothingQuality="high"
+  en canvas principal y offscreen buffer para mejor resolucion.
+
+2. FOOTER (src/components/layout/Footer.tsx)
+-------------------------------------------------------------------------------
+- Texto bajo logo: "Soluciones Metalurgicas Creativas e Innovadoras"
+  -> "Soluciones Creativas e Innovadoras".
+- Alineacion: md:text-right -> text-center (centrado en todas las resoluciones).
+- Contenedor logo: items-center md:items-end -> items-center (centrado siempre).
+- Links de navegacion: #seccion -> /#seccion para funcionar desde cualquier pagina.
+- Link Galeria: /#galeria -> /galeria (va a la pagina completa).
+
+3. PAGINA DE GALERIA (NUEVA)
+-------------------------------------------------------------------------------
+- Creado src/app/galeria/page.tsx:
+  * Server component con metadata SEO.
+  * Suspense boundary para useSearchParams.
+  * Reutiliza Navbar y Footer.
+  * Fondo con gradiente global igual al home.
+
+- Creado src/components/sections/GalleryPage.tsx:
+  * 5 categorias de filtro (match con slugs de Services.tsx):
+    Industria Cervecera, Metalurgica, Ensamblaje,
+    Recuperacion de piezas, Fabricacion de piezas + "Todos".
+  * 25 items (5 por categoria) con aspect ratios variados (tall/wide/square).
+  * Masonry layout con CSS columns (3 col desktop, 2 tablet, 1 mobile).
+  * Filtros animados con gradiente naranja para el activo.
+  * Lightbox modal con AnimatePresence al hacer click.
+  * Placeholders con icono e indicador "Proximamente" para imagenes faltantes.
+  * 3 imagenes existentes asignadas: tanques_cerveza, la_campagnola, mainfolds.
+  * Lee parametro ?filtro= desde URL para activar filtro inicial
+    (compatible con links desde Services.tsx: /galeria?filtro=slug).
+
+4. NAVBAR (src/components/layout/Navbar.tsx)
+-------------------------------------------------------------------------------
+- Links de navegacion: #seccion -> /#seccion para funcionar desde /galeria.
+- Logo: href="#hero" -> href="/#hero".
+- CTA: href="#contacto" -> href="/#contacto".
+- Link Galeria: /#galeria -> /galeria.
+
+5. VENDORS - NUEVOS LOGOS (src/components/sections/Vendors.tsx)
+-------------------------------------------------------------------------------
+- Agregados 3 nuevos clientes al marquee:
+  * Toledo (/images/vendors/toledo_logo.png)
+  * Pharmamerican (/images/vendors/pharmamerican_logo.png)
+  * Tecsolpar (/images/vendors/tecsolpar_logo.png)
+- Total: 7 logos (antes 4).
+
+6. MARQUEE INFINITO (src/components/ui/logo-marquee.tsx)
+-------------------------------------------------------------------------------
+- Reemplazada animacion framer-motion por CSS @keyframes nativo.
+- Keyframe inyectado inline con <style> y useId() para ID unico.
+- Solo 2 copias del contenido (antes repeat*2=6) para loop seamless.
+- Eliminada dependencia de framer-motion en este componente.
+
+BUGS CORREGIDOS
+===============================================================================
+
+1. Links rotos desde /galeria:
+   - Navbar, Footer: #seccion -> /#seccion en todos los anchors.
+   - Hero.tsx: href="#contacto" -> href="/#contacto".
+   - AboutUs.tsx: href="#contacto" -> href="/#contacto".
+   - Services.tsx: buttonHref="#contacto" -> buttonHref="/#contacto".
+
+ARCHIVOS NUEVOS
+===============================================================================
+
+- src/app/galeria/page.tsx
+- src/components/sections/GalleryPage.tsx
+
+ARCHIVOS MODIFICADOS
+===============================================================================
+
+- src/components/ui/lightning-text.tsx (gradiente + resolucion)
+- src/components/ui/logo-marquee.tsx (CSS keyframes infinito)
+- src/components/layout/Navbar.tsx (links /#seccion)
+- src/components/layout/Footer.tsx (texto + alineacion + links)
+- src/components/sections/Hero.tsx (link /#contacto)
+- src/components/sections/AboutUs.tsx (link /#contacto)
+- src/components/sections/Services.tsx (link /#contacto)
+- src/components/sections/Vendors.tsx (3 logos nuevos)
+- src/app/globals.css (limpieza)
+
+ESTADO ACTUAL DEL CODIGO
+===============================================================================
+
+- Build: EXITOSO (Next.js 16.2.4 con Turbopack, sin errores TS)
+- Rutas: / (home) y /galeria (galeria completa)
+- Links consistentes: todos usan /#seccion, funcionan desde cualquier pagina.
+- 0 bugs conocidos bloqueantes.
+- Pendiente: subir imagenes reales a galeria (placeholders listos).
